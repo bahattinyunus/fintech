@@ -1,87 +1,149 @@
-# Fintech (Financial Technology) Hakkında README
+<div align="center">
 
-## 🚀 Giriş
+# 🏦 Fintech Backend Starter
 
-Fintech, "Financial Technology" yani finansal teknolojilerin genel adıdır. Bankacılık, ödeme sistemleri, yatırım, sigorta ve finansal analiz gibi alanlarda teknolojik çözümler üretir. Temel amacı finansal işlemleri daha hızlı, güvenli ve kullanıcı dostu hâle getirmektir.
+Minimal ama gerçekçi bir **FastAPI tabanlı fintech backend iskeleti**. Hesap/bakiye mantığı, modüler klasör yapısı ve testlerle birlikte gelir.
 
-Fintech sektörü özellikle son 10 yılda hızla büyümüştür ve mobil uygulamalar, yapay zeka, blockchain gibi teknolojilerle birleşerek finans dünyasında devrim yaratmaktadır.
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115.x-green)
+![License](https://img.shields.io/badge/license-MIT-yellow)
 
----
-
-## 🏷️ Temel Alanlar
-
-1. **Dijital Ödeme Sistemleri**
-
-   * Mobil cüzdanlar (Apple Pay, Google Pay)
-   * QR kod ile ödeme
-   * Banka ve POS entegrasyonları
-
-2. **Online Bankacılık ve Neobank’ler**
-
-   * Fiziksel şube gerektirmeyen bankacılık
-   * Düşük maliyetli ve hızlı işlem deneyimi
-
-3. **Kredi ve Ödünç Alma Platformları**
-
-   * Peer-to-peer lending
-   * Kredi notu analizi ve risk değerlendirme algoritmaları
-
-4. **Yatırım ve Robo-Advisor**
-
-   * Algoritmik yatırım yönetimi
-   * Portföy optimizasyonu ve otomatik alım-satım
-
-5. **Sigorta Teknolojileri (InsurTech)**
-
-   * Otomatik poliçe yönetimi
-   * Risk tahmininde yapay zeka kullanımı
-
-6. **Blockchain ve Kripto Finans**
-
-   * Dijital varlık yönetimi
-   * Akıllı sözleşmeler ve DeFi çözümleri
+</div>
 
 ---
 
-## 🛠️ Kullanılan Teknolojiler
+## 🚀 Özellikler
 
-* **Backend:** Python (Django, Flask), Node.js, Java, Go
-* **Frontend:** React, Angular, Vue.js
-* **Veri ve Analiz:** SQL, NoSQL, Pandas, NumPy, Spark
-* **Blockchain:** Solidity, Ethereum, Hyperledger
-* **Ödeme Sistemleri:** Stripe API, PayPal API, BKM Express
-* **Yapay Zeka / ML:** Scikit-learn, TensorFlow, PyTorch
+- **FastAPI** ile HTTP API
+- `internal/core/accounts` altında basit **Account** domain modeli
+- `pkg/money` ile **Decimal tabanlı para hesaplama** (kuruş/cent cinsinden)
+- Sağlık kontrol endpoint’i: `GET /health`
+- Demo hesap için bakiye endpoint’i: `GET /accounts/demo-1/balance`
+- `pytest` ile temel test altyapısı
 
 ---
 
-## 📂 Örnek Proje Yapısı
+## 🧱 Klasör Yapısı
 
-```
-fintech-app/
-│
-├─ backend/
-│   ├─ app.py
-│   ├─ models/
-│   └─ services/
-│
-├─ frontend/
-│   ├─ src/
-│   │   ├─ components/
-│   │   └─ pages/
-│   └─ package.json
-│
-├─ data/
-│   └─ transactions.csv
-│
-├─ tests/
-│   ├─ backend_tests.py
-│   └─ frontend_tests.js
-│
-├─ requirements.txt
-└─ README.md
+```text
+fintek/
+├── cmd/
+│   └── api_server/
+│       └── main.py          # FastAPI entrypoint
+├── internal/
+│   └── core/
+│       └── accounts/
+│           ├── models.py    # Account domain modeli
+│           └── service.py   # In-memory account servisi
+├── pkg/
+│   ├── money/               # Para birimi helper'ları
+│   └── logger/              # Logger helper (şimdilik opsiyonel)
+├── tests/
+│   └── test_health.py       # /health endpoint testi
+├── requirements.txt
+├── LICENSE
+└── README.md
 ```
 
 ---
+
+## 🛠 Teknolojiler
+
+- **Python** 3.11+
+- **FastAPI** + **Uvicorn**
+- **Pydantic**
+- **Pytest**
+
+---
+
+## ⚙️ Kurulum
+
+Projeyi klonladıktan sonra kök dizinde:
+
+```bash
+pip install -r requirements.txt
+```
+
+İsteğe bağlı olarak bir virtualenv/conda env kullanabilirsin.
+
+---
+
+## ▶️ Çalıştırma
+
+Kök dizinde:
+
+```bash
+uvicorn cmd.api_server.main:app --reload
+```
+
+Sonra:
+
+- Sağlık kontrolü: <http://127.0.0.1:8000/health>
+- Demo hesap bakiyesi: <http://127.0.0.1:8000/accounts/demo-1/balance>
+
+Swagger UI için: <http://127.0.0.1:8000/docs>
+
+---
+
+## ✅ Testler
+
+```bash
+pytest
+```
+
+---
+
+## � API Kullanımı
+
+### Sağlık Kontrolü
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Örnek cevap:
+
+```json
+{"status": "ok"}
+```
+
+### Demo Hesap Bakiyesi
+
+```bash
+curl http://127.0.0.1:8000/accounts/demo-1/balance
+```
+
+Örnek cevap:
+
+```json
+{
+  "account_id": "demo-1",
+  "owner_name": "Demo Kullanıcı",
+  "balance": "100.00",
+  "currency": "TRY"
+}
+```
+
+---
+
+## 🗺 Roadmap / TODO
+
+- **Ledger (Defter) Modülü**: `internal/core/ledger` altında çift taraflı kayıt yapısı
+- **Transfer İşlemleri**: `/transactions` endpoint’leri ve idempotent ödeme akışı
+- **Gateway Katmanı**: `internal/gateways` ile sahte bir ödeme sağlayıcı entegrasyonu
+- **Gelişmiş Testler**: race condition ve idempotency testleri
+
+---
+
+## �📄 Lisans
+
+Bu proje **MIT Lisansı** ile lisanslanmıştır. Detaylar için `LICENSE` dosyasına bak.
+
+---
+
+## 📚 Ek Notlar ve Fintech Arka Planı
+
+Aşağıdaki kısım, fintech konseptini ve alanlarını daha detaylı anlatan notlardan oluşur.
 
 ## 💡 Yapay Zeka ve Fintech
 
