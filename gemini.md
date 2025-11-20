@@ -117,7 +117,85 @@ Fintech, bir bakıma finansal sistemin “dijitalleşmiş hâli”dir. Ama sadec
 * NFT ve dijital varlık tabanlı finansal ürünler
 * Mikro ve sosyal finans: Küçük yatırımlar ve sosyal etkileşimle finans
 
----
 
-Özetle, fintech sadece bir teknoloji değil; finansın yeniden tasarlanmasıdır. Artık bankalar, ödeme sağlayıcıları ve yatırım platformları kullanıcı odaklı, hızlı, güvenli ve veri tabanlı çözümler sunmak zorunda.
+
+### 📂 Önerilen Fintek Proje Yapısı (Backend Odaklı)
+
+Bu yapı, mikroservislere bölünmeye hazır bir "Modüler Monolit" veya doğrudan bir mikroservis yapısına uygundur.
+
+```text
+my-fintech-app/
+├── api/                     # API Tanımları ve Kontratlar
+│   ├── openapi/             # Swagger/OpenAPI dokümantasyonu
+│   └── proto/               # gRPC kullanılıyorsa .proto dosyaları
+├── cmd/                     # Uygulamanın çalışma noktaları (Entry points)
+│   ├── api-server/          # Ana REST API sunucusu
+│   └── worker-jobs/         # Arkaplan işleri (Örn: Gece çalışan mutabakatlar)
+├── config/                  # Konfigürasyon dosyaları (Şifreler buraya ASLA girmez!)
+├── internal/                # Uygulamanın kalbi (Dışarıdan erişilemeyen özel kodlar)
+│   ├── core/                # Domain Mantığı (En saf iş kuralları)
+│   │   ├── accounts/        # Hesap yönetimi
+│   │   ├── ledger/          # Defter-i Kebir (Bakiye tutarlılığı buradadır)
+│   │   └── transactions/    # Para transfer mantığı
+│   ├── platform/            # Altyapısal kodlar
+│   │   ├── database/        # DB bağlantıları ve migrasyonlar
+│   │   └── queue/           # Kafka/RabbitMQ bağlantıları
+│   └── gateways/            # Dış dünya entegrasyonları (3. Parti Servisler)
+│       ├── payment_provider/# Iyzico, Stripe vb. entegrasyonu
+│       ├── kyc_provider/    # Kimlik doğrulama servisi
+│       └── central_bank/    # Merkez bankası kur servisi
+├── pkg/                     # Başka projelerle paylaşılabilecek genel kütüphaneler
+│   ├── logger/              # Yapılandırılmış loglama (Audit logları için kritik)
+│   ├── crypto/              # Şifreleme/Hashing yardımcıları
+│   └── money/               # Para birimi hesaplamaları (Float kullanılmaz, Decimal kullanılır!)
+├── deploy/                  # Dockerfile, Helm charts, Terraform
+├── docs/                    # Mimari kararlar (ADR), akış diyagramları
+├── scripts/                 # CI/CD, Veritabanı seed scriptleri
+└── tests/                   # Testler (Unit, Integration, E2E)
+```
+
+-----
+
+### 🏗️ Kritik Klasörlerin Açıklaması ve Fintek İçin Önemi
+
+Standart bir yazılımdan farklı olarak Fintek'te bu klasörlerin taşıdığı özel anlamlar vardır:
+
+#### 1\. `internal/core/ledger` (Defter-i Kebir)
+
+Fintek'in en kritik bölümüdür. Burası veri tabanındaki paranın tutarlılığını sağlar.
+
+  * **Kural:** Burada asla veri *silinmez* (Soft delete bile önerilmez), sadece yeni kayıt (append-only) eklenir.
+  * **İçerik:** `DoubleEntryBookkeeping` (Çift taraflı kayıt) mantığını işleyen servisler burada bulunur.
+
+#### 2\. `internal/gateways` (Anti-Corruption Layer)
+
+Dış dünya (bankalar, servis sağlayıcılar) sürekli değişir veya hata verir. Bu katman, dışarıdaki karmaşanın içeriye sızmasını engeller.
+
+  * **Örnek:** Sağlayıcı A "Success" döner, Sağlayıcı B "OK" döner. Gateway katmanı bunları sistemin anlayacağı tek bir `TransactionStatus.COMPLETED` formatına çevirir.
+
+#### 3\. `pkg/money` (Hassas Matematik)
+
+Finansta `float` veya `double` veri tipleri kullanılmaz (yuvarlama hataları para kaybına yol açar).
+
+  * **İçerik:** Parayı kuruş/cent bazında tamsayı (integer) veya özel `Decimal` kütüphaneleriyle işleyen yardımcı fonksiyonlar burada tutulur.
+
+#### 4\. `tests` (Sıfır Hata Toleransı)
+
+Bir blog sitesinde CSS hatası olabilir ama bankacılık uygulamasında kuruş hatası olamaz.
+
+  * **Fintek Test Stratejisi:**
+      * **Unit Tests:** İş mantığı (Örn: Eksi bakiye kontrolü).
+      * **Race Condition Tests:** Aynı anda iki yerden para çekilirse ne olur?
+      * **Idempotency Tests:** Kullanıcı "Öde" butonuna 5 kere basarsa para kaç kere çekilir? (Cevap: 1 kere olmalı).
+
+-----
+
+### 🔐 Güvenlik ve Gizlilik (Repo Düzeyinde)
+
+Fintek reposunda `.gitignore` ve erişim yönetimi hayati önem taşır.
+
+1.  **Secrets Management:** `config.yaml` dosyasında asla API Key veya DB şifresi tutulmaz. Bunlar "Environment Variable" veya "Vault" (HashiCorp Vault) üzerinden çekilecek şekilde kodlanır.
+2.  **Audit Logging (Denetim İzleri):** Her işlemin logu tutulmalıdır. Kod yapısı, her isteğin bir `CorrelationID` (İzleme Kimliği) ile loglanmasına uygun tasarlanmalıdır.
+
+### 💡 Sonraki Adım
 
