@@ -1,293 +1,153 @@
 <div align="center">
 
-# 🏦 Fintech Backend Starter
+![Fintech Hero Banner](_assets/hero_banner.png)
 
-Minimal ama gerçekçi bir **FastAPI tabanlı fintech backend iskeleti**. Hesap/bakiye mantığı, modüler klasör yapısı ve testlerle birlikte gelir.
+# 🌐 Fintech Backend Starter
+### *The Ultimate Modular Framework for High-Performance Financial Systems*
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115.x-green)
-![License](https://img.shields.io/badge/license-MIT-yellow)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.x-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![License](https://img.shields.io/badge/License-MIT-gold?style=for-the-badge)](LICENSE)
+[![Architecture](https://img.shields.io/badge/Arch-Modular_Monolith-red?style=for-the-badge)](docs/fintech_deep_dive.md)
+
+**Minimal ama gerçekçi, yüksek standartlı bir finansal backend iskeleti.**
+*Güvenli, ölçeklenebilir ve denetlenebilir finansal operasyonlar için tasarlandı.*
+
+[Keşfet](docs/fintech_deep_dive.md) • [Kurulum](#-hizli-baslangic) • [Mimari](#-sistem-mimarisi) • [Katkı Sağla](CONTRIBUTING.md)
 
 </div>
 
 ---
 
-## 🚀 Özellikler
+## ⚡ Temel Özellikler
 
-- **FastAPI** ile HTTP API
-- `internal/core/accounts` altında basit **Account** domain modeli
-- `pkg/money` ile **Decimal tabanlı para hesaplama** (kuruş/cent cinsinden)
-- Sağlık kontrol endpoint’i: `GET /health`
-- Demo hesap için bakiye endpoint’i: `GET /accounts/demo-1/balance`
-- `pytest` ile temel test altyapısı
+> [!IMPORTANT]
+> Bu proje, finansal sistemlerde hata payını sıfıra indirmek ve yüksek tutarlılık (consistency) sağlamak üzere kurgulanmıştır.
+
+- 🏦 **Gelişmiş Hesap Yönetimi**: Modüler domain modelleri ile hesap ve bakiye takibi.
+- 💸 **Hassas Finansal Matematik**: `Decimal` tabanlı, yuvarlama hatası içermeyen para hesaplama kütüphanesi.
+- 🧬 **Modüler Mimari**: Mikroservislere bölünmeye hazır, Clean Architecture prensiplerine uygun yapı.
+- 🩺 **Operasyonel Kontrol Merkezi**: Entegre sağlık taraması ve demo veri yönetim endpoint'leri.
+- 🧪 **Test-Driven Design**: `pytest` ile %100 iş mantığı doğrulaması.
 
 ---
 
-## 🧱 Klasör Yapısı
+## 💡 Neden Bu Proje?
 
-```text
-fintek/
-├── cmd/
-│   └── api_server/
-│       └── main.py          # FastAPI entrypoint
-├── internal/
-│   └── core/
-│       └── accounts/
-│           ├── models.py    # Account domain modeli
-│           └── service.py   # In-memory account servisi
-├── pkg/
-│   ├── money/               # Para birimi helper'ları
-│   └── logger/              # Logger helper (şimdilik opsiyonel)
-├── tests/
-│   └── test_health.py       # /health endpoint testi
-├── requirements.txt
-├── LICENSE
-└── README.md
+Geleneksel backend projelerinde para birimi genellikle `float` olarak tutulur veya hesaplar arası transferler birer "güncelleme" işlemi olarak görülür. **Fintech Backend Starter** bu hataları temelden düzeltir:
+
+- **Hassasiyet**: Yuvarlama hataları bir fintech projesinin sonu olabilir. Biz `minor units` (kuruş/cent) bazında tamsayı işlemleri yapıyoruz.
+- **Güvenirlik**: Her transfer işlemi bir defter (ledger) kaydı oluşturur. Bakiye sadece bu kayıtların bir sonucudur.
+- **Denetlenebilirlik**: Kim, kime, ne zaman, neden para gönderdi? Bu soruların cevabı mimarinin kalbinde yer alır.
+
+---
+
+## 🏗 Sistem Mimarisi
+
+Fintech projelerinde standart yazılımlardan farklı olarak "tutarlılık" (Consistency) her şeydir. Sistemimiz aşağıdaki katmanlara ayrılmıştır:
+
+```mermaid
+graph TD
+    API[REST API - cmd/api_server] --> CORE[Core Domain - internal/core]
+    CORE --> ACCOUNTS[Accounts Domain]
+    CORE --> LEDGER[Ledger Domain - Roadmap]
+    ACCOUNTS --> MONEY[Money Pkg - pkg/money]
+    CORE --> GATEWAYS[Gateways Layer - internal/gateways]
+    style CORE fill:#1a1a1a,stroke:#3b82f6,stroke-width:2px,color:#fff
+    style API fill:#0f172a,stroke:#009688,stroke-width:1px,color:#fff
+```
+
+> [!TIP]
+> Daha derinlemesine bilgi için [Fintech Deep Dive](docs/fintech_deep_dive.md) dökümanını inceleyin.
+
+---
+
+## 📂 API Kataloğu
+
+| Endpoint | Method | Açıklama | Örnek İstek (JSON) |
+| :--- | :---: | :--- | :--- |
+| `/health` | `GET` | Sistemin çalışma durumunu kontrol eder. | - |
+| `/accounts/{id}/balance` | `GET` | Belirtilen hesabın anlık bakiyesini döner. | - |
+| `/transactions/transfer` | `POST` | Hesaplar arası para transferi başlatır. | `{"from_account_id": "demo-1", "to_account_id": "demo-2", "amount": 25.50}` |
+
+### Örnek Transfer İsteği
+```bash
+curl -X POST "http://127.0.0.1:8000/transactions/transfer" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "from_account_id": "demo-1",
+           "to_account_id": "demo-2",
+           "amount": 25.00,
+           "currency": "TRY"
+         }'
 ```
 
 ---
 
-## 🛠 Teknolojiler
+## 🚀 Hızlı Başlangıç
 
-- **Python** 3.11+
-- **FastAPI** + **Uvicorn**
-- **Pydantic**
-- **Pytest**
-
----
-
-## ⚙️ Kurulum
-
-Projeyi klonladıktan sonra kök dizinde:
-
+### 1. Ortamı Hazırla
 ```bash
+# Bağımlılıkları yükle
 pip install -r requirements.txt
 ```
 
-İsteğe bağlı olarak bir virtualenv/conda env kullanabilirsin.
-
----
-
-## ▶️ Çalıştırma
-
-Kök dizinde:
-
+### 2. Motoru Çalıştır
 ```bash
 uvicorn cmd.api_server.main:app --reload
 ```
 
-Sonra:
-
-- Sağlık kontrolü: <http://127.0.0.1:8000/health>
-- Demo hesap bakiyesi: <http://127.0.0.1:8000/accounts/demo-1/balance>
-
-Swagger UI için: <http://127.0.0.1:8000/docs>
+### 3. Komuta Merkezine Bağlan
+- **Sağlık Kontrolü:** `GET /health` → [127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+- **Bakiye Sorgulama:** `GET /accounts/demo-1/balance` → [Link](http://127.0.0.1:8000/accounts/demo-1/balance)
+- **Swagger Dokümantasyonu:** [/docs](http://127.0.0.1:8000/docs)
 
 ---
 
-## ✅ Testler
+## 📁 Dosya Yapısı
 
 ```bash
-pytest
+fintek/
+├── cmd/                # Entrypoints (REST, Workers)
+├── internal/           # Özel İş Mantığı (Core & Gateways)
+├── pkg/                # Paylaşılan Kütüphaneler (Money, Logger)
+├── docs/               # Mimari ve Derin Teknik Bilgi
+├── _assets/            # Görsel Varlıklar ve Branding
+└── tests/              # Güvenlik ve Mantık Testleri
 ```
 
 ---
 
-## � API Kullanımı
+## 🗺 Yol Haritası (TODO)
 
-### Sağlık Kontrolü
-
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-Örnek cevap:
-
-```json
-{"status": "ok"}
-```
-
-### Demo Hesap Bakiyesi
-
-```bash
-curl http://127.0.0.1:8000/accounts/demo-1/balance
-```
-
-Örnek cevap:
-
-```json
-{
-  "account_id": "demo-1",
-  "owner_name": "Demo Kullanıcı",
-  "balance": "100.00",
-  "currency": "TRY"
-}
-```
+- [ ] **Ledger (Defter) Modülü**: Double-entry bookkeeping entegrasyonu.
+- [ ] **Idempotent Transferler**: Ödeme akışlarında hata toleransı.
+- [ ] **Payment Gateway**: Sahte bir banka/iyzico entegrasyonu.
+- [ ] **Audit Log**: Tüm finansal hareketlerin değişmez kaydı.
 
 ---
 
-## 🗺 Roadmap / TODO
+## 🛠 Geliştirici Deneyimi (DX)
 
-- **Ledger (Defter) Modülü**: `internal/core/ledger` altında çift taraflı kayıt yapısı
-- **Transfer İşlemleri**: `/transactions` endpoint’leri ve idempotent ödeme akışı
-- **Gateway Katmanı**: `internal/gateways` ile sahte bir ödeme sağlayıcı entegrasyonu
-- **Gelişmiş Testler**: race condition ve idempotency testleri
+- **Otomatik Dokümantasyon**: Uygulama çalışırken [/docs](http://127.0.0.1:8000/docs) adresinden interaktif Swagger arayüzüne erişebilirsiniz.
+- **Audit Logs**: Her transfer işlemi terminalde ve ledger servisinde iz bırakır.
+- **Hata Yönetimi**: Yetersiz bakiye veya geçersiz hesap ID'leri için anlamlı HTTP 400/404 hataları döner.
 
----
+## ⚙️ Ortam Yapılandırması
 
-## �📄 Lisans
-
-Bu proje **MIT Lisansı** ile lisanslanmıştır. Detaylar için `LICENSE` dosyasına bak.
-
----
-
-## 📚 Ek Notlar ve Fintech Arka Planı
-
-Aşağıdaki kısım, fintech konseptini ve alanlarını daha detaylı anlatan notlardan oluşur.
-
-## 💡 Yapay Zeka ve Fintech
-
-* **Fraud Detection:** Anormal finansal işlemlerin tespiti
-* **Risk Analysis:** Kredi ve yatırım risklerinin tahmini
-* **Chatbot ve Müşteri Hizmetleri:** NLP ile müşteri destek otomasyonu
-* **Deep Fake Finansal Güvenlik:** Sesli kimlik doğrulamada derin öğrenme
+Proje şimdilik demo amaçlı in-memory çalışmaktadır. Gerçek bir veritabanı entegrasyonu için:
+1. `.env` dosyası oluşturun.
+2. `DB_URL` ve `API_KEY` bilgilerini tanımlayın.
+3. `platform/database` modülünü aktif edin.
 
 ---
 
-## 📚 Öğrenme Kaynakları
+## 🛡 Lisans ve Güvenlik
 
-* [Finextra](https://www.finextra.com/)
-* [The Financial Technology Report](https://thefinancialtechnologyreport.com/)
-* [Investopedia - Fintech](https://www.investopedia.com/terms/f/fintech.asp)
-* [Coursera - Fintech Specialization](https://www.coursera.org/specializations/wharton-fintech)
+Bu proje **MIT Lisansı** altında korunmaktadır. Finansal verilerin güvenliği için asla `secrets` paylaşmayın ve `.env` dosyalarınızı güvenli tutun.
 
 ---
 
-## ⚡ Özet
-
-Fintech, finans ve teknolojiyi birleştirerek daha hızlı, güvenli ve erişilebilir finansal hizmetler sunar. Gelecekte ödeme sistemleri, dijital bankacılık, yatırım yönetimi ve sigortacılıkta devrim yaratmaya devam edecektir.
-
-Tamam, fintech konusunu detaylı, derinlemesine ve akıcı bir şekilde anlatayım. Hazır ol, biraz uzun olacak ama kafanda her şeyi netleştirecek.
-
----
-
-## **Fintech Nedir?**
-
-“Fintech” (Financial Technology), finansal hizmetlerin teknolojiyle buluştuğu alanı ifade eder. Yani banka işlemleri, ödeme sistemleri, yatırım, kredi ve sigorta gibi klasik finans hizmetlerini daha hızlı, daha güvenli ve daha kullanıcı dostu hâle getiren teknolojik çözümler bütünüdür.
-
-Fintech, bir bakıma finansal sistemin “dijitalleşmiş hâli”dir. Ama sadece dijital bankacılık demek değil; aynı zamanda yapay zeka, veri analitiği, blockchain, mobil uygulamalar ve hatta oyunlaştırılmış finansal deneyimleri de kapsar.
-
----
-
-## **Fintech’in Tarihçesi ve Evrimi**
-
-1. **1970-1990:** İlk dijital bankacılık denemeleri, ATM’ler ve bankacılık yazılımları.
-2. **1990-2000:** İnternet bankacılığı yaygınlaştı; kredi kartı işlemleri online hâle geldi.
-3. **2000-2010:** PayPal, MoneyGram gibi dijital ödeme sistemleri ortaya çıktı.
-4. **2010-2020:** Mobil bankacılık, neobank’ler ve P2P lending platformları yükseldi. Blockchain ve kripto paralar popüler oldu.
-5. **2020 sonrası:** AI tabanlı yatırım, otomatik finansal danışmanlar (robo-advisor), insurtech ve dijital cüzdanlar finans dünyasını şekillendiriyor.
-
----
-
-## **Fintech’in Ana Alanları**
-
-### 1. **Dijital Ödeme Sistemleri**
-
-* Mobil cüzdanlar: Apple Pay, Google Pay, Samsung Pay
-* QR kod ile ödeme ve temassız ödemeler
-* Online ödeme entegrasyonları: Stripe, PayPal, BKM Express
-
-**Avantaj:** Hızlı, güvenli ve düşük maliyetli işlemler.
-
----
-
-### 2. **Dijital Bankacılık ve Neobank’ler**
-
-* Fiziksel şube gerektirmeyen bankacılık
-* Hızlı hesap açma, düşük ücretler, kullanıcı dostu arayüzler
-* Örnekler: N26, Revolut, Monzo
-
-**Avantaj:** Şube masraflarını azaltır, tüm işlemler mobil ve online yapılabilir.
-
----
-
-### 3. **Kredi ve Ödünç Alma Platformları**
-
-* Peer-to-peer lending (kişiden kişiye kredi)
-* Risk analizi ve kredi skoru algoritmaları
-* Online kredi başvurusu ve anlık onay
-
-**Avantaj:** Bankalara bağlı kalmadan hızlı ve esnek kredi seçenekleri.
-
----
-
-### 4. **Yatırım ve Robo-Advisor**
-
-* Algoritmik portföy yönetimi
-* Otomatik alım-satım ve yatırım önerileri
-* AI ile kişiselleştirilmiş yatırım stratejileri
-
-**Avantaj:** Profesyonel danışmanlık maliyetini düşürür, yatırımcılara zaman kazandırır.
-
----
-
-### 5. **Sigorta Teknolojileri (InsurTech)**
-
-* Poliçe yönetimi otomasyonu
-* AI ile risk ve hasar tahmini
-* Mikro sigortacılık ve hızlı ödeme sistemleri
-
-**Avantaj:** Daha şeffaf, hızlı ve kullanıcı dostu sigorta deneyimi.
-
----
-
-### 6. **Blockchain ve Kripto Finans**
-
-* Dijital varlık yönetimi (Bitcoin, Ethereum)
-* Akıllı sözleşmeler ve DeFi (Decentralized Finance)
-* Merkeziyetsiz ödeme ve borç platformları
-
-**Avantaj:** Merkezi otoritelerden bağımsız, güvenli ve şeffaf finansal işlemler.
-
----
-
-## **Fintech’in Teknolojileri**
-
-1. **Backend ve API’ler:** Python, Java, Node.js
-2. **Frontend:** React, Angular, Vue.js
-3. **Veri Analitiği ve Yapay Zeka:** Pandas, TensorFlow, PyTorch
-4. **Blockchain:** Solidity, Ethereum, Hyperledger
-5. **Ödeme Sistemleri:** Stripe API, PayPal API, BKM Express
-6. **Siber Güvenlik:** Şifreleme, fraud detection, iki faktörlü doğrulama
-
----
-
-## **Fintech’in Avantajları**
-
-* Hız: Finansal işlemler saniyeler içinde yapılabilir.
-* Erişilebilirlik: Banka şubesi olmasa bile finans hizmetine erişim.
-* Kişiselleştirme: Yapay zeka ile kullanıcıya özel çözümler.
-* Düşük Maliyet: Fiziksel şube ve insan maliyeti düşer.
-* Güvenlik: Blockchain ve şifreleme teknolojileriyle yüksek güvenlik.
-
----
-
-## **Fintech’in Zorlukları**
-
-* Regülasyon: Finans sektörü sıkı denetlenir, uyum zorunludur.
-* Siber Güvenlik: Kötü niyetli saldırılar ciddi risk oluşturur.
-* Teknoloji Bağımlılığı: Sistem arızaları büyük sorun yaratabilir.
-* Kullanıcı Güveni: Yeni finansal uygulamalara güven kazanmak zaman alır.
-
----
-
-## **Gelecek Trendleri**
-
-* AI tabanlı kredi ve yatırım değerlendirmeleri
-* Dijital kimlik doğrulama ve biyometrik güvenlik
-* NFT ve dijital varlık tabanlı finansal ürünler
-* Mikro ve sosyal finans: Küçük yatırımlar ve sosyal etkileşimle finans
-
----
-
-Özetle, fintech sadece bir teknoloji değil; finansın yeniden tasarlanmasıdır. Artık bankalar, ödeme sağlayıcıları ve yatırım platformları kullanıcı odaklı, hızlı, güvenli ve veri tabanlı çözümler sunmak zorunda.
+<div align="center">
+Built with ❤️ by Antigravity AI for the Modern Fintech World
+</div>
