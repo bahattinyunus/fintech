@@ -151,3 +151,7 @@ Bu proje **MIT Lisansı** altında korunmaktadır. Finansal verilerin güvenliğ
 <div align="center">
 Built with ❤️ by Antigravity AI for the Modern Fintech World
 </div>
+
+<p align="center">
+  <sub>Design by <strong>Arat Dynamics</strong></sub>
+</p>
